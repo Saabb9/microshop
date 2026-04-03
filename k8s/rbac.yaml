@@ -1,0 +1,42 @@
+# ServiceAccount pour le product-service
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: product-service-account
+  namespace: default
+---
+# ServiceAccount pour le order-service
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: order-service-account
+  namespace: default
+---
+# Role : permissions limitées (lecture seule des pods)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: microshop-role
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services"]
+    verbs: ["get", "list", "watch"]
+---
+# RoleBinding : on relie le role aux ServiceAccounts
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: microshop-rolebinding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: product-service-account
+    namespace: default
+  - kind: ServiceAccount
+    name: order-service-account
+    namespace: default
+roleRef:
+  kind: Role
+  name: microshop-role
+  apiGroup: rbac.authorization.k8s.io
